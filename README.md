@@ -31,12 +31,15 @@ ServiceNow renders journal fields (`Additional Comments` and `Work Notes`) insid
 
 ## How It Works
 
-snoKrunch targets `<textarea>` elements containing `[code]`, strips whitespace between adjacent HTML tags (`>\s+<` → `><`), and collapses remaining newlines into spaces:
+snoKrunch targets `<textarea>` elements containing `[code]`, converts newlines inside `<pre>...</pre>` blocks to `<br>`, strips newline/indentation whitespace between HTML tags (`>\s*\r?\n\s*<` → `><`) while preserving single spaces between inline tags, and collapses remaining newlines into spaces:
 
 ```javascript
-const krunched = f.value
-  .replace(/>\s+</g, '><')
-  .replace(/\n/g, ' ')
+const withPreProtected = f.value.replace(/<pre\b[^>]*>([\s\S]*?)<\/pre>/gi, (m) =>
+  m.replace(/\r?\n/g, '<br>')
+);
+const krunched = withPreProtected
+  .replace(/>\s*\r?\n\s*</g, '><')
+  .replace(/\r?\n/g, ' ')
   .trim();
 ```
 
