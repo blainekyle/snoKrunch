@@ -7,9 +7,12 @@ function bruteKrunch() {
   fields.forEach(f => {
     // Only target fields containing the ServiceNow [code] tag
     if (f.value && f.value.includes('[code]')) {
-      const krunched = f.value
-        .replace(/>\s+</g, '><')
-        .replace(/\n/g, ' ')
+      const withPreProtected = f.value.replace(/<pre\b[^>]*>([\s\S]*?)<\/pre>/gi, (m) =>
+        m.replace(/\r?\n/g, '<br>')
+      );
+      const krunched = withPreProtected
+        .replace(/>\s*\r?\n\s*</g, '><')
+        .replace(/\r?\n/g, ' ')
         .trim();
       
       f.value = krunched;
